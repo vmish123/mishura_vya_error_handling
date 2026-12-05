@@ -1,6 +1,6 @@
-from fastapi import APIRouter, HTTPException, Request, Body
+from fastapi import APIRouter, Request
+
 from app.exceptions import CustomExceptionA, CustomExceptionB
-from typing import Any
 
 router = APIRouter(prefix="/test", tags=["error tests"])
 
@@ -25,5 +25,6 @@ async def boom():
 
 
 @router.post("/echo")
-async def echo(payload: dict[str, Any] = Body(...)):
-    raise CustomExceptionA("Test body masking")
+async def echo(request: Request):
+    # просто возвращаем то, что получили
+    return await request.json()

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter
 from app.schemas import UserCreate, ProblemDetails
 
 router = APIRouter(prefix="/users", tags=["users"])

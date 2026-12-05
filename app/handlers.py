@@ -1,11 +1,11 @@
 from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
+
 from app.exceptions import CustomExceptionA, CustomExceptionB
 from app.schemas import ErrorResponse
 from app.logging_config import log_error
 from app.schemas import ProblemDetails, ValidationErrorDetail
-import asyncio
 
 
 async def custom_exception_a_handler(request: Request, exc: CustomExceptionA):
