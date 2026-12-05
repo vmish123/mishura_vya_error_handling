@@ -1,4 +1,5 @@
-from pydantic import BaseModel, EmailStr, constr, conint, Field
+import string
+from pydantic import BaseModel, EmailStr, constr, conint, Field, field_validator
 from typing import Any, Optional, List
 
 
@@ -14,7 +15,16 @@ class UserCreate(BaseModel):
     age: conint(gt=18)  # больше 18
     email: EmailStr
     password: constr(min_length=8, max_length=16)
-    phone: Optional[str] = 'Unknown'
+    phone: Optional[str] = "Unknown"
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_complexity(cls, value: str) -> str:
+        if not any(ch.isdigit() for ch in value):
+            raise ValueError("Password must contain at least one digit")
+        if not any(ch in string.punctuation for ch in value):
+            raise ValueError("Password must contain at least one special character")
+        return value
 
 
 class ValidationErrorDetail(BaseModel):
