@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from app.schemas import UserCreate, ProblemDetails
 
+# Создание роутера
 router = APIRouter(prefix="/users", tags=["users"])
 
 problem_schema = ProblemDetails.model_json_schema()
@@ -42,4 +43,5 @@ if "ValidationErrorDetail" in defs:
     },
 )
 async def register(user: UserCreate):
+    # Возврат основных данных зарегистрированного пользователя
     return {"username": user.username, "email": user.email}

@@ -9,11 +9,14 @@ from app.config import settings
 from app.logging_config import setup_logging
 from app.main import app
 
+# Инициализация тестового клиента
 client = TestClient(app, raise_server_exceptions=False)
 
 
 @pytest.fixture
 def temp_log_file(tmp_path: Path):
+    """Перенаправляет логи во временный файл на время выполнения теста"""
+    # Подключение временного файла логов и восстановление исходных настроек после теста
     original_log_file = settings.log_file
     log_path = tmp_path / "test_app.log"
     settings.log_file = str(log_path)
@@ -28,6 +31,7 @@ def temp_log_file(tmp_path: Path):
 
 
 def test_custom_exception_a():
+    # Проверка обработки пользовательского исключения A
     response = client.get("/test/a/-5")
 
     assert response.status_code == 409
@@ -39,6 +43,7 @@ def test_custom_exception_a():
 
 
 def test_custom_exception_b():
+    # Проверка обработки пользовательского исключения B
     response = client.get("/test/b/200")
 
     assert response.status_code == 404
@@ -50,6 +55,7 @@ def test_custom_exception_b():
 
 
 def test_validation_error_problem_details():
+    # Проверка возврата Problem Details при ошибках валидации полей
     payload = {
         "username": "al",
         "age": 15,
@@ -74,6 +80,7 @@ def test_validation_error_problem_details():
 
 
 def test_unexpected_exception():
+    # Проверка обработки непредвиденного исключения со статусом 500
     response = client.get("/test/boom")
 
     assert response.status_code == 500
@@ -88,6 +95,7 @@ def test_unexpected_exception():
 
 
 def test_http_exception_not_found():
+    # Проверка обработки стандартного HTTPException
     response = client.get("/nonexistent-endpoint")
 
     assert response.status_code == 404
@@ -98,6 +106,7 @@ def test_http_exception_not_found():
 
 
 def test_logs_are_written_to_file_and_masked(temp_log_file: Path):
+    # Отправка ошибочных запросов и ожидание завершения фоновой записи логов
     boom_response = client.get("/test/boom")
     reg_response = client.post(
         "/users/register",
@@ -111,6 +120,7 @@ def test_logs_are_written_to_file_and_masked(temp_log_file: Path):
 
     logger.complete()
 
+    # Проверка наличия записей в файле и маскирования пароля
     assert temp_log_file.exists()
     lines = temp_log_file.read_text(encoding="utf-8").strip().splitlines()
     assert len(lines) == 2

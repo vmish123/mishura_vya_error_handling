@@ -4,6 +4,8 @@ from typing import Any, Optional, List
 
 
 class ErrorResponse(BaseModel):
+    """Единая модель ответа об ошибке"""
+
     status_code: int
     error_type: str
     message: str
@@ -11,6 +13,7 @@ class ErrorResponse(BaseModel):
 
 
 class UserCreate(BaseModel):
+    """Модель входных данных для регистрации пользователя"""
     username: str = Field(..., min_length=3, max_length=50)
     age: conint(gt=18)  # больше 18
     email: EmailStr
@@ -20,6 +23,7 @@ class UserCreate(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password_complexity(cls, value: str) -> str:
+        # Проверка наличия цифры и специального символа в пароле
         if not any(ch.isdigit() for ch in value):
             raise ValueError("Password must contain at least one digit")
         if not any(ch in string.punctuation for ch in value):
@@ -34,6 +38,8 @@ class ValidationErrorDetail(BaseModel):
 
 
 class ProblemDetails(BaseModel):
+    """Модель ответа об ошибке валидации по стандарту RFC 9457"""
+
     type: str = "https://example.com/problems/validation-error"
     title: str = "Validation Error"
     status: int = 422

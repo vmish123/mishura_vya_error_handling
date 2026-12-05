@@ -2,6 +2,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Параметры конфигурации приложения"""
+
     app_name: str = "FastAPI Error Handling Lab"
     log_level: str = "INFO"
     log_file: str = "app.log"

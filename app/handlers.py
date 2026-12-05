@@ -9,6 +9,8 @@ from app.schemas import ErrorResponse, ProblemDetails, ValidationErrorDetail
 
 
 async def custom_exception_a_handler(request: Request, exc: CustomExceptionA):
+    """Обработчик пользовательского исключения A"""
+
     await log_error(request, exc, exc.status_code)
     return JSONResponse(
         status_code=exc.status_code,
@@ -22,6 +24,8 @@ async def custom_exception_a_handler(request: Request, exc: CustomExceptionA):
 
 
 async def custom_exception_b_handler(request: Request, exc: CustomExceptionB):
+    """Обработчик пользовательского исключения B"""
+
     await log_error(request, exc, exc.status_code)
     return JSONResponse(
         status_code=exc.status_code,
@@ -35,6 +39,8 @@ async def custom_exception_b_handler(request: Request, exc: CustomExceptionB):
 
 
 async def global_exception_handler(request: Request, exc: Exception):
+    """Глобальный обработчик непредвиденных исключений"""
+    # Логирование ошибки и проброс X-Request-ID при внешнем перехвате
     await log_error(request, exc, 500)
     request_id = getattr(request.state, "request_id", None)
     return JSONResponse(
@@ -50,6 +56,8 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Обработчик ошибок валидации запросов"""
+    # Логирование ошибки валидации и сбор списка некорректных полей
     await log_error(request, exc, 422)
     errors = []
     for error in exc.errors():
@@ -70,6 +78,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Обработчик стандартных HTTP-исключений"""
+
     await log_error(request, exc, exc.status_code)
     return JSONResponse(
         status_code=exc.status_code,

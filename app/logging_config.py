@@ -13,6 +13,7 @@ from loguru import logger
 # Список чувствительных заголовков и полей для маскирования
 SENSITIVE_HEADERS = {"authorization", "cookie", "set-cookie", "x-api-key", "x-auth-token"}
 SENSITIVE_BODY_FIELDS = {"password", "token", "refresh_token", "secret", "old_password", "new_password"}
+# Лимит размера лог-файлов
 MAX_LOG_SIZE_BYTES = 10 * 1024 * 1024
 
 
@@ -47,6 +48,8 @@ def mask_headers(headers: dict) -> dict:
 
 
 def setup_logging():
+    """Настройка обработчиков вывода логов в консоль и файл"""
+
     logger.configure(extra={"request_id": "-"})
     # Удаляем стандартный обработчик
     logger.remove()
@@ -57,7 +60,7 @@ def setup_logging():
         level=settings.log_level,
         colorize=True
     )
-    # Вывод в файл с ротацией (каждый день, хранить 7 дней)
+    # Вывод в файл с ротацией (каждый день, по достижении 10мб, хранить 7 дней)
     logger.add(
         settings.log_file,
         rotation=should_rotate,
@@ -130,6 +133,8 @@ async def log_error(request: Request, exc: Exception, status_code: int, request_
 
 
 def should_rotate(message, file):
+    """Проверка необходимости ротации файла по размеру или смене дня"""
+
     stat = os.fstat(file.fileno())
     if stat.st_size + len(message.encode("utf-8")) >= MAX_LOG_SIZE_BYTES:
         return True
