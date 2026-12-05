@@ -1,6 +1,9 @@
 import sys
 import json
 import uuid
+import os
+
+from datetime import date
 
 from app.config import settings
 
@@ -10,6 +13,7 @@ from loguru import logger
 # Список чувствительных заголовков и полей для маскирования
 SENSITIVE_HEADERS = {"authorization", "cookie", "set-cookie", "x-api-key", "x-auth-token"}
 SENSITIVE_BODY_FIELDS = {"password", "token", "refresh_token", "secret", "old_password", "new_password"}
+MAX_LOG_SIZE_BYTES = 10 * 1024 * 1024
 
 
 def mask_sensitive_data(data: dict, mask: str = "***") -> dict:
@@ -56,12 +60,12 @@ def setup_logging():
     # Вывод в файл с ротацией (каждый день, хранить 7 дней)
     logger.add(
         settings.log_file,
-        rotation="1 day",
+        rotation=should_rotate,
         retention="7 days",
         compression="gz",
-        serialize=True,  # JSON-формат для структурированного лога
+        serialize=True,
         level="ERROR",
-        enqueue=True  # асинхронная запись
+        enqueue=True
     )
 
 
@@ -123,6 +127,15 @@ async def log_error(request: Request, exc: Exception, status_code: int, request_
         error_type=type(exc).__name__,
         error_message=str(exc)
     ).opt(exception=exc).error("Request error")
+
+
+def should_rotate(message, file):
+    stat = os.fstat(file.fileno())
+    if stat.st_size + len(message.encode("utf-8")) >= MAX_LOG_SIZE_BYTES:
+        return True
+    if stat.st_size > 0 and date.fromtimestamp(stat.st_mtime) < date.today():
+        return True
+    return False
 
 
 # Инициализируем логгер при импорте
