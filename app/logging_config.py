@@ -43,12 +43,13 @@ def mask_headers(headers: dict) -> dict:
 
 
 def setup_logging():
+    logger.configure(extra={"request_id": "-"})
     # Удаляем стандартный обработчик
     logger.remove()
     # Вывод в stdout с форматированием для разработки
     logger.add(
         sys.stdout,
-        format="{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name} | {message}",
+        format="{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name} | {extra[request_id]} | {message}",
         level=settings.log_level,
         colorize=True
     )
@@ -78,7 +79,7 @@ async def get_request_body(request: Request, max_bytes: int = 2048) -> str:
 async def log_error(request: Request, exc: Exception, status_code: int, request_id: str = None):
     """Логирует ошибку с полным контекстом запроса."""
     if request_id is None:
-        request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+        request_id = getattr(request.state, "request_id", None) or str(uuid.uuid4())
     # Безопасное извлечение данных запроса
     try:
         method = request.method
